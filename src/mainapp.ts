@@ -172,6 +172,7 @@ export default class MainApp {
 			webPreferences: {
 				preload: path.join(__dirname, 'preload.js'),
 				spellcheck: true, //this.spellChecking,//false,
+				partition: 'persist:default',
 //				autoplayPolicy: 'user-gesture-required',
 //				nodeIntegration: false,
 				contextIsolation: true, // if false - native Notification override in preload
@@ -222,7 +223,11 @@ export default class MainApp {
 //		this.window.setBounds({ x: 0, y: 0, width: ww[0], height: ww[1] });//, horizontal: true, vertical: true });
 		// авто-ресайз для Electron 22
 		this.window.setAutoResize({ width: true, height: true, horizontal: true, vertical: true });
-
+		if (process.platform === 'win32') {
+			this.window.webContents.setUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36');
+		} else {
+			this.window.webContents.setUserAgent("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36");
+		}
 		////////////
 
 //		this.window.webContents.openDevTools(); // для отладки

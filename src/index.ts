@@ -24,6 +24,7 @@ function isWritable(dir) {
 // проверка, запускаемся ли мы в Portable-режиме (кроме macos)
 if (process.platform !== 'darwin') {
 	const exeDir = path.dirname(app.getPath('exe'));
+	const defaultUserDataPath = app.getPath('userData');
 
 	if (fs.existsSync(path.join(exeDir, 'is_portable.txt'))) {
 		if (isWritable(exeDir)) {
@@ -31,13 +32,22 @@ if (process.platform !== 'darwin') {
 			portable = true;
 			const portableDataPath = path.join(exeDir, 'data');
 			app.setPath('userData', portableDataPath);
-			app.setPath('sessionData', portableDataPath);
-			app.commandLine.appendSwitch('user-data-dir', portableDataPath);
+//			app.setPath('sessionData', portableDataPath);
+//			app.commandLine.appendSwitch('user-data-dir', portableDataPath);
+			app.setPath('sessionData', path.join(portableDataPath, 'SessionData'));
+			app.setPath('crashDumps', path.join(portableDataPath, 'CrashDumps'));
 		} else {
 			// облом, оставляем %AppData%
 			console.error("Нет прав на запись в папку приложения. Используется стандартный путь.");
 			portable = false;
+			app.setPath('sessionData', path.join(defaultUserDataPath, 'SessionData'));
+			app.setPath('crashDumps', path.join(defaultUserDataPath, 'CrashDumps'));
 		}
+	}
+	else {
+		portable = false;
+		app.setPath('sessionData', path.join(defaultUserDataPath, 'SessionData'));
+		app.setPath('crashDumps', path.join(defaultUserDataPath, 'CrashDumps'));
 	}
 }
 
